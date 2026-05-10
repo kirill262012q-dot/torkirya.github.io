@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>TOR KIRYA DASH | Geometry стиль</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0f1e 0%, #0c1222 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', 'Monaco', monospace;
+            touch-action: manipulation;
+            padding: 12px;
+        }
+
+        /* ГЛАВНЫЙ КОНТЕЙНЕР */
+        .game-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        /* Надпись ТОР КИРЯ */
+        .tor-kirya {
+            font-size: 2rem;
+            font-weight: 900;
+            font-family: 'Impact', 'Arial Black', monospace;
+            background: linear-gradient(135deg, #FFD966, #FF884D, #FF4D4D);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 12px rgba(255,80,40,0.6);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            animation: pulse 1.4s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.9; text-shadow: 0 0 2px #ff9933; }
+            100% { opacity: 1; text-shadow: 0 0 20px #ff5500; }
+        }
+
+        /* МЕНЮ УРОВНЕЙ */
+        .level-menu {
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 15px;
+            margin-bottom: 15px;
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .level-title {
+            color: #ffcc77;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+
+        .level-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            background: linear-gradient(145deg, #2a2f45, #1a1f32);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #ccddf8;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 3px 0 #0a0e1a;
+        }
+
+        .level-btn.active {
+            background: linear-gradient(135deg, #ffaa44, #ff7733);
+            color: #2a1a0a;
+            box-shadow: 0 0 12px #ffaa66;
+            transform: scale(0.98);
+        }
+
+        .level-btn.completed {
+            border: 2px solid gold;
+            color: gold;
+            text-shadow: 0 0 3px gold;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #aaaaff;
+            margin-top: 10px;
+            padding: 6px 12px;
+            background: #00000055;
+            border-radius: 40px;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            width: 100%;
+            height: auto;
+            border-radius: 24px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            cursor: pointer;
+            background: #0e1428;
+        }
+
+        .info-panel {
+            margin-top: 14px;
+            display: flex;
+            width: 100%;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            padding: 8px 20px;
+            border-radius: 60px;
+        }
+
+        .score-box {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #f5f9ff;
+        }
+
+        .restart-btn {
+            background: #ff8844;
+            border: none;
+            font-family: monospace;
+            font-weight: bold;
+            padding: 6px 18px;
+            border-radius: 2rem;
+            color: #1f1a2e;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #a23d0c;
+            transition: 0.05s linear;
+        }
+
+        .restart-btn:active {
+            transform: translateY(2px);
+        }
+
+        .hint {
+            margin-top: 10px;
+            font-size: 0.65rem;
+            color: #bbc3ff;
+            background: #00000066;
+            padding: 6px 12px;
+            border-radius: 30px;
+        }
+
+        @media (max-width: 550px) {
+            .tor-kirya { font-size: 1.5rem; }
+            .level-btn { padding: 5px 12px; font-size: 0.8rem; }
+            .score-box { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="tor-kirya">⚡ ТОР КИРЯ DASH ⚡</div>
+    
+    <div class="level-menu">
+        <div class="level-title">🎮 ВЫБОР УРОВНЯ 🎮</div>
+        <div class="level-buttons" id="levelButtons">
+            <button data-level="0" class="level-btn">🌿 УРОВЕНЬ 1</button>
+            <button data-level="1" class="level-btn">🔥 УРОВЕНЬ 2</button>
+            <button data-level="2" class="level-btn">🌀 УРОВЕНЬ 3</button>
+        </div>
+        <div class="stats" id="statsArea">
+            ⭐ Пройдено уровней: <span id="completedCount">0</span>/3
+        </div>
+    </div>
+
+    <canvas id="gameCanvas" width="400" height="600"></canvas>
+    
+    <div class="info-panel">
+        <div class="score-box">🏆 <span id="scoreValue">0</span></div>
+        <button class="restart-btn" id="restartButton">🔄 РЕСТАРТ</button>
+    </div>
+    <div class="hint">
+        📱 КАСАНИЕ / ПРОБЕЛ ➜ ПРЫЖОК | 🚀 Уклоняйся от шипов и ловушек!
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ----- НАСТРОЙКИ ИГРЫ -----
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 400;
+        canvas.height = 600;
+        
+        // УРОВНИ (разные карты препятствий)
+        const levels = [
+            { name: "Зелёный лес", speed: 3.8, gap: 70, obstaclePattern: [1,0,1,1,0,2,1,0,0,1,2,1], colorTint: "#2e8b57" },  // уровень 1
+            { name: "Огненная пустошь", speed: 4.8, gap: 55, obstaclePattern: [1,2,1,1,2,2,1,1,2,1,2,2,1], colorTint: "#c4422e" }, // уровень 2
+            { name: "Ледяной шторм", speed: 5.5, gap: 48, obstaclePattern: [2,1,2,2,1,2,1,2,2,1,2,2,1,2,1,2], colorTint: "#3c8fbc" }   // уровень 3
+        ];
+        
+        let currentLevel = 0;      // 0-2
+        let gameRunning = true;
+        let score = 0;
+        let frameCounter = 0;
+        let lastSpawnFrame = 0;
+        let currentSpeed = levels[currentLevel].speed;
+        let hitEffect = 0;
+        
+        // Пройденные уровни (localStorage)
+        let completedLevels = [false, false, false];
+        try {
+            let saved = localStorage.getItem("torKiryaCompleted");
+            if(saved) completedLevels = JSON.parse(saved);
+            updateCompletedUI();
+        } catch(e){}
+        
+        // ИГРОК
+        const PLAYER_SIZE = 26;
+        let player = {
+            x: 70,
+            y: canvas.height - 75,
+            vy: 0,
+            gravity: 0.68,
+            jumpPower: -10.3,
+            grounded: true
+        };
+        
+        let obstacles = [];
+        let nextPatternIndex = 0;
+        let patternLoop = 0;
+        
+        // ФУНКЦИИ
+        function updateCompletedUI() {
+            document.getElementById('completedCount').innerText = completedLevels.filter(v=>v===true).length;
+            const btns = document.querySelectorAll('.level-btn');
+            btns.forEach((btn, idx) => {
+                if(completedLevels[idx]) btn.classList.add('completed');
+                else btn.classList.remove('completed');
+                if(idx == currentLevel) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+        }
+        
+        function saveProgress(){
+            localStorage.setItem("torKiryaCompleted", JSON.stringify(completedLevels));
+        }
+        
+        // Спавн препятствий по ПАТТЕРНУ уровня
+        function spawnPatternObstacle() {
+            const pattern = levels[currentLevel].obstaclePattern;
+            if(pattern.length === 0) return;
+            let typeCode = pattern[nextPatternIndex % pattern.length];
+            nextPatternIndex++;
+            if(nextPatternIndex >= pattern.length) {
+                nextPatternIndex = 0;
+                patternLoop++;
+            }
+            let type = (typeCode === 1) ? "spike" : "block";
+            if(typeCode === 0) type = "spike";
+            let width = (type === "spike") ? 18 : 22;
+            let height = (type === "spike") ? 24 : 28;
+            let yOff = (type === "spike") ? canvas.height - 44 : canvas.height - 48;
+            obstacles.push({
+                x: canvas.width,
+                y: yOff - (type === "block" ? 2 : 0),
+                width: width,
+                height: height,
+                type: type,
+                patternRef: true
+            });
+        }
+        
+        // Сброс уровня
+        function resetLevel() {
+            gameRunning = true;
+            score = 0;
+            frameCounter = 0;
+            hitEffect = 0;
+            player.y = canvas.height - 75;
+            player.vy = 0;
+            player.grounded = true;
+            obstacles = [];
+            nextPatternIndex = 0;
+            patternLoop = 0;
+            lastSpawnFrame = 20;  // небольшая пауза перед первым препятствием
+            currentSpeed = levels[currentLevel].speed;
+            updateScoreUI();
+        }
+        
+        // Смена уровня
+        function setLevel(levelIdx){
+            if(levelIdx === currentLevel) return;
+            // нельзя выбрать следующий уровень если предыдущий не пройден (но можно любой пройденный)
+            if(levelIdx > 0 && !completedLevels[levelIdx-1] && levelIdx !== currentLevel){
+                alert("❄️ Сначала пройди предыдущий уровень! ❄️");
+                return;
+            }
+            currentLevel = levelIdx;
+            currentSpeed = levels[currentLevel].speed;
+            resetLevel();
+            updateCompletedUI();
+        }
+        
+        function updateScoreUI() {
+            document.getElementById('scoreValue').innerText = Math.floor(score);
+        }
+        
+        // Звук (короткий)
+        let audioCtx = null;
+        function playJumpSound() {
+            if(!gameRunning) return;
+            try {
+                if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if(audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = 780;
+                gain.gain.value = 0.08;
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.12);
+            } catch(e){}
+        }
+        
+        function jump() {
+            if(!gameRunning) return;
+            const isOnGround = (player.y + PLAYER_SIZE >= canvas.height - 42 && player.vy >= -0.5) || player.grounded;
+            if(isOnGround) {
+                player.vy = player.jumpPower;
+                player.grounded = false;
+                playJumpSound();
+            }
+        }
+        
+        function completeLevel() {
+            if(!completedLevels[currentLevel]){
+                completedLevels[currentLevel] = true;
+                saveProgress();
+                updateCompletedUI();
+                gameRunning = false;
+                hitEffect = 40;
+                // показать сообщение
+                alert("🎉 УРОВЕНЬ ПРОЙДЕН! 🎉\nТОР КИРЯ ГОРД!");
+            } else {
+                gameRunning = false;
+                hitEffect = 20;
+            }
+        }
+        
+        function gameOver() {
+            if(!gameRunning) return;
+            gameRunning = false;
+            hitEffect = 30;
+            try {
+                if(audioCtx && audioCtx.state !== 'closed') {
+                    if(audioCtx.state === 'suspended') audioCtx.resume();
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.frequency.value = 180;
+                    gain.gain.value = 0.15;
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.55);
+                }
+            } catch(e){}
+        }
+        
+        // Обновление логики
+        function updateGame() {
+            if(!gameRunning) return;
+            
+            // увеличение скорости от счета для динамики (но не выше лимита)
+            let bonus = Math.floor(score / 300) * 0.55;
+            let finalSpeed = levels[currentLevel].speed + bonus;
+            if(finalSpeed > 8.2) finalSpeed = 8.2;
+            currentSpeed = finalSpeed;
+            
+            // физика
+            player.vy += player.gravity;
+            player.y += player.vy;
+            const floorLimit = canvas.height - 48;
+            if(player.y + PLAYER_SIZE >= floorLimit) {
+                player.y = floorLimit - PLAYER_SIZE;
+                player.vy = 0;
+                player.grounded = true;
+            } else {
+                player.grounded = false;
+            }
+            if(player.y <= 12) {
+                player.y = 12;
+                if(player.vy < 0) player.vy = 0;
+            }
+            
+            // обновление препятствий + коллизия
+            for(let i=0;i<obstacles.length;i++){
+                const obs = obstacles[i];
+                obs.x -= currentSpeed;
+                // коллизия
+                const left = player.x, right = player.x+PLAYER_SIZE;
+                const top = player.y, bottom = player.y+PLAYER_SIZE;
+                const oLeft = obs.x, oRight = obs.x+obs.width;
+                const oTop = obs.y, oBottom = obs.y+obs.height;
+                if(right > oLeft && left < oRight && bottom > oTop && top < oBottom){
+                    gameOver();
+                }
+            }
+            obstacles = obstacles.filter(obs => obs.x + obs.width > -40);
+            
+            // спавн по паттерну (с учетом GAP)
+            let gap = Math.max(45, levels[currentLevel].gap - Math.floor(score/500)*3);
+            if(frameCounter - lastSpawnFrame >= gap && gameRunning){
+                spawnPatternObstacle();
+                lastSpawnFrame = frameCounter;
+            }
+            
+            // очки (за выживание)
+            if(gameRunning){
+                score += 0.23 + currentSpeed*0.05;
+                updateScoreUI();
+                // Условие прохождения: набрал больше 70 очков ИЛИ проехал > 350 фреймов для разных уровней
+                let needScore = (currentLevel === 0 ? 65 : (currentLevel === 1 ? 95 : 130));
+                if(Math.floor(score) >= needScore){
+                    completeLevel();
+                }
+            }
+            frameCounter++;
+        }
+        
+        // ОТРИСОВКА
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // динамический фон уровня
+            const grad = ctx.createLinearGradient(0,0,0,canvas.height);
+            let col1 = levels[currentLevel].colorTint;
+            grad.addColorStop(0, col1);
+            grad.addColorStop(1, "#0c1022");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+            
+            // пол
+            ctx.fillStyle = "#3a455e";
+            ctx.fillRect(0, canvas.height-43, canvas.width, 12);
+            ctx.fillStyle = "#aaccff";
+            for(let i=0;i<12;i++) ctx.fillRect(i*45 + (frameCounter%40)*1.2, canvas.height-38, 20, 6);
+            
+            // прорисовка препятствий
+            for(let obs of obstacles){
+                if(obs.type === "spike"){
+                    ctx.beginPath();
+                    ctx.moveTo(obs.x+obs.width/2, obs.y);
+                    ctx.lineTo(obs.x+obs.width, obs.y+obs.height);
+                    ctx.lineTo(obs.x, obs.y+obs.height);
+                    ctx.fillStyle = "#cc5555";
+                    ctx.fill();
+                    ctx.fillStyle = "#ff8844";
+                    ctx.beginPath();
+                    ctx.moveTo(obs.x+obs.width/2, obs.y+5);
+                    ctx.lineTo(obs.x+obs.width-5, obs.y+obs.height-5);
+                    ctx.lineTo(obs.x+5, obs.y+obs.height-5);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = "#a55f3a";
+                    ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                    ctx.fillStyle = "#d67a4a";
+                    for(let sp=0; sp<3; sp++) ctx.fillRect(obs.x+4+sp*6, obs.y-5, 3, 9);
+                    ctx.fillStyle = "#4a2a1a";
+                    ctx.fillRect(obs.x+5, obs.y+8, obs.width-10, 8);
+                }
+            }
+            
+            // ИГРОК (куб с лицом)
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = "#55aaff";
+            ctx.fillStyle = "#55ddff";
+            ctx.fillRect(player.x, player.y, PLAYER_SIZE, PLAYER_SIZE);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(player.x+6, player.y+8, 6, 6);
+            ctx.fillRect(player.x+16, player.y+8, 6, 6);
+            ctx.fillStyle = "#111122";
+            ctx.fillRect(player.x+8, player.y+19, 12, 5);
+            ctx.fillStyle = "#ffaa44";
+            ctx.beginPath();
+            ctx.arc(player.x+22, player.y+13, 4, 0, Math.PI*2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            // Эффект попадания
+            if(hitEffect > 0){
+                ctx.fillStyle = `rgba(180,30,30,${hitEffect/28})`;
+                ctx.fillRect(0,0,canvas.width,canvas.height);
+                hitEffect--;
+            }
+            
+            // надпись на поле "ТОР КИРЯ"
+            ctx.font = "bold 14px monospace";
+            ctx.fillStyle = "#ffeebbdd";
+            ctx.shadowBlur = 0;
+            ctx.fillText("⚡ТОР КИРЯ⚡", canvas.width-88, 28);
+            ctx.font = "bold 10px monospace";
+            ctx.fillStyle = levels[currentLevel].colorTint;
+            ctx.fillText(levels[currentLevel].name, 12, 32);
+            
+            if(!gameRunning && hitEffect <= 5){
+                let msg = (completedLevels[currentLevel]) ? "✅ УРОВЕНЬ ПРОЙДЕН ✅" : "💀 ПОРАЖЕНИЕ 💀";
+                ctx.font = "bold 18px monospace";
+                ctx.fillStyle = "white";
+                ctx.shadowBlur = 4;
+                ctx.fillText(msg, canvas.width/2-100, canvas.height/2-40);
+                ctx.font = "12px monospace";
+                ctx.fillStyle = "#ffcc77";
+                ctx.fillText("НАЖМИ РЕСТАРТ", canvas.width/2-68, canvas.height/2+20);
+            }
+        }
+        
+        // ---------- УПРАВЛЕНИЕ И ИНИЦИАЛИЗАЦИЯ ----------
+        function handleTap(e){
+            e.preventDefault();
+            jump();
+        }
+        
+        function initEvents(){
+            canvas.addEventListener('touchstart', handleTap, {passive: false});
+            canvas.addEventListener('mousedown', (e) => { e.preventDefault(); jump(); });
+            window.addEventListener('keydown', (e) => {
+                if(e.code === 'Space' || e.code === 'ArrowUp'){
+                    e.preventDefault();
+                    jump();
+                }
+            });
+            document.getElementById('restartButton').addEventListener('click', () => { resetLevel(); });
+            // кнопки уровней
+            document.querySelectorAll('.level-btn').forEach((btn, idx) => {
+                btn.addEventListener('click', () => {
+                    setLevel(idx);
+                });
+            });
+        }
+        
+        function gameLoop(){
+            updateGame();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        resetLevel();
+        initEvents();
+        gameLoop();
+        
+        // Сохраняем первую загрузку прогресса
+        updateCompletedUI();
+    })();
+</script>
+</body>
+</html>
